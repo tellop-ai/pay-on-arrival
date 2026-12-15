@@ -1,0 +1,91 @@
+/*
+ * The chosen look, written by Tellop when the look-and-feel step was approved.
+ *
+ * This store app ships its own: a parcel desk. A manila page, label paper for
+ * cards, black ink, one airmail blue with cream words on it, an airmail red
+ * for a dispute, twine brown and pencil grey as marks, 4px label corners and a
+ * low, tight shadow like a paper label lying on a desk.
+ *
+ * Whole-file: Tellop rewrites this file rather than editing parts of it, so
+ * anything added here is replaced the next time the look changes. Everything
+ * else reads these names - see app/globals.css.
+ *
+ * The app is light. The .dark set below is the same theme's dark half, kept
+ * for later: nothing here or in the app turns it on, and nothing should be
+ * added that does.
+ */
+
+:root {
+  color-scheme: light;
+  --background: #e9d8b4;
+  --foreground: #1b1915;
+  --card: #fbf6e8;
+  --card-foreground: #1b1915;
+  --popover: #fdfaf0;
+  --popover-foreground: #1b1915;
+  --primary: #234f9b;
+  --primary-foreground: #fdfaf0;
+  --secondary: #dcc79d;
+  --secondary-foreground: #1b1915;
+  --muted: #e2d0aa;
+  --muted-foreground: #574c3a;
+  --accent: #cfdbee;
+  --accent-foreground: #142f5e;
+  --destructive: #b3251f;
+  --destructive-foreground: #fdfaf0;
+  --border: #c4b085;
+  --input: #8a7850;
+  --ring: #234f9b;
+  --chart-1: #234f9b;
+  --chart-2: #b3251f;
+  --chart-3: #8a6a35;
+  --chart-4: #5f5644;
+  --chart-5: #14315f;
+  --sidebar: #e2d0aa;
+  --sidebar-foreground: #1b1915;
+  --sidebar-primary: #234f9b;
+  --sidebar-primary-foreground: #fdfaf0;
+  --sidebar-accent: #cfdbee;
+  --sidebar-accent-foreground: #142f5e;
+  --sidebar-border: #c4b085;
+  --sidebar-ring: #234f9b;
+  --radius: 4px;
+  --shadow: 0 1px 0 rgba(27, 25, 21, 0.16), 0 3px 6px -3px rgba(27, 25, 21, 0.32);
+}
+
+.dark {
+  --background: #1a1611;
+  --foreground: #f2e8d2;
+  --card: #241f18;
+  --card-foreground: #f2e8d2;
+  --popover: #2a241c;
+  --popover-foreground: #f2e8d2;
+  --primary: #8db3f2;
+  --primary-foreground: #0d1b33;
+  --secondary: #352c20;
+  --secondary-foreground: #f2e8d2;
+  --muted: #2b251c;
+  --muted-foreground: #b5a88e;
+  --accent: #1f2f4a;
+  --accent-foreground: #dbe6f8;
+  --destructive: #f0887b;
+  --destructive-foreground: #2a0b08;
+  --border: #4a3f2f;
+  --input: #7a6b50;
+  --ring: #8db3f2;
+  --chart-1: #8db3f2;
+  --chart-2: #f0887b;
+  --chart-3: #c9a35f;
+  --chart-4: #a89a80;
+  --chart-5: #b7c9ea;
+  --sidebar: #201b15;
+  --sidebar-foreground: #f2e8d2;
+  --sidebar-primary: #8db3f2;
+  --sidebar-primary-foreground: #0d1b33;
+  --sidebar-accent: #1f2f4a;
+  --sidebar-accent-foreground: #dbe6f8;
+  --sidebar-border: #4a3f2f;
+  --sidebar-ring: #8db3f2;
+  --radius: 4px;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 3px 6px -3px rgba(0, 0, 0, 0.7);
+}

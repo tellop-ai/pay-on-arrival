@@ -1,0 +1,1763 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The Pay on Arrival page (`app/page.tsx` and the files it draws).
+ *
+ * A parcel desk. The page is manila, and everything on it is a paper label
+ * with a thin ink frame: the wallet, the rules, the guide, the form. A deal is
+ * a label in an envelope whose edge says how it stands: airmail stripes while
+ * it is open, red in a dispute, plain kraft once it ended. On each deal a
+ * route with three stations (Buyer, Held, Seller) shows where the money is,
+ * and a stamp says how it ended.
+ *
+ * Outside every layer on purpose, so these rules win over the starting styles
+ * and over the kit's utility classes for what they set. Every colour, corner
+ * and shadow below reads a name from `tokens.css`, and every typeface a
+ * name from `fonts.css`. `--chart-1` to `--chart-4` are used as marks only
+ * (a stripe, a rail, an edge), never for words.
+ *
+ * No rule here sets a box-shadow on a button or a field: the kit draws their
+ * focus ring with one, and a rule out here would take it away.
+ */
+.trade-page {
+  min-height: 100dvh;
+}
+
+/* The airmail edge: blue and red stripes, made from the look's own two marks. */
+.airmail-edge,
+.deal-envelope {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--chart-1) 0 0.75rem,
+    var(--card) 0.75rem 1.125rem,
+    var(--chart-2) 1.125rem 1.875rem,
+    var(--card) 1.875rem 2.25rem
+  );
+}
+
+.airmail-edge {
+  height: 0.5rem;
+  border-bottom: 1px solid var(--foreground);
+}
+
+.trade-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  margin: 0 auto;
+  max-width: 78rem;
+  padding: 2rem 1rem 4rem;
+}
+
+@media (min-width: 40rem) {
+  .trade-body {
+    padding: 3rem 2rem 5rem;
+  }
+}
+
+/*
+ * The desk. One column on a phone, in the order of the markup: the
+ * introduction, the wallet and the rules, then the working part once the
+ * contract is published; before that the introduction, the example, the
+ * wallet, then the guide. From 64rem two columns: the introduction, the wallet
+ * and the rules on the left, the working part on the right, and before
+ * publishing the guide across both columns under them.
+ */
+.trade-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "intro"
+    "side"
+    "main";
+  align-items: start;
+  gap: 2rem;
+}
+
+.trade-work[data-published="false"] {
+  grid-template-areas:
+    "intro"
+    "main"
+    "side"
+    "guide";
+}
+
+.trade-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  grid-area: intro;
+}
+
+.trade-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  grid-area: side;
+}
+
+.trade-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+  grid-area: main;
+}
+
+@media (min-width: 64rem) {
+  .trade-work {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "intro main"
+      "side main";
+    column-gap: 3.5rem;
+  }
+
+  .trade-work[data-published="false"] {
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "intro main"
+      "side main"
+      "guide guide";
+  }
+}
+
+/* On a wide and tall window the wallet and the rules stay in view beside a long list of deals. */
+@media (min-width: 64rem) and (min-height: 52rem) {
+  .trade-work[data-published="true"] .trade-side {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+/* The introduction: the name large, one short paragraph, the line about test XLM under a tear line. */
+.trade-title {
+  font-size: clamp(2.75rem, 2rem + 3.2vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.trade-lead {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.trade-small-print {
+  align-self: stretch;
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--foreground);
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* A small label: the kit's badge with label corners and an ink frame. */
+.trade-label {
+  height: auto;
+  padding: 0.125rem 0.5rem;
+  border-color: var(--foreground);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.trade-link {
+  color: var(--primary);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * The kit's controls, set for this look: taller for a finger, in the slab's
+ * own semibold (the kit asks for a weight this face does not ship), with the
+ * look's corner. An outlined button gets an ink frame: the kit marks that
+ * variant with its `border-border` class. These rules have no page class in
+ * front of them because the question window is drawn outside the page.
+ */
+[data-slot="button"],
+.trade-button-link,
+[data-slot="alert-dialog-action"],
+[data-slot="alert-dialog-cancel"] {
+  height: auto;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+[data-slot="button"].border-border,
+.trade-button-link.border-border,
+[data-slot="alert-dialog-cancel"].border-border {
+  border-color: var(--foreground);
+}
+
+/* The step that carries a deal forward leads its deal: a heavy ink frame, not a fill (`deal-card.tsx`). */
+[data-slot="button"].deal-step-main {
+  border-width: 2px;
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+
+/* "Raise a dispute" in the look's red: the kit's red variant, which it marks with `text-destructive`, gets a red frame. */
+[data-slot="button"].text-destructive {
+  border-color: var(--destructive);
+}
+
+[data-slot="input"] {
+  height: 2.5rem;
+  border-radius: var(--radius);
+  font-size: 1rem;
+}
+
+[data-slot="field-label"] {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+[data-slot="field-description"],
+[data-slot="field-error"] {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Focus is one clear ring in the look's blue on every control and link. */
+[data-slot="button"]:focus-visible,
+[data-slot="alert-dialog-action"]:focus-visible,
+[data-slot="alert-dialog-cancel"]:focus-visible,
+[data-slot="input"]:focus-visible,
+.trade-page a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-slot="alert-dialog-content"] {
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius);
+  font-size: 1rem;
+}
+
+[data-slot="alert-dialog-title"] {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.25rem;
+}
+
+[data-slot="alert-dialog-description"] {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* A paper label: every card on the page. */
+.trade-page [data-slot="card"] {
+  --card-spacing: 1.25rem;
+  gap: 1rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .trade-page [data-slot="card"] {
+    --card-spacing: 1.5rem;
+  }
+}
+
+.trade-page [data-slot="card-description"] {
+  max-width: 56ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The wallet label's opening line is the first thing it says, at the label's own size. */
+.trade-page [data-stellar-wallet-panel] [data-slot="card-description"] {
+  font-size: 1rem;
+}
+
+.trade-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.trade-card-title svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* A label's lines: one under the other, each control at its own width. */
+.trade-card-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.trade-card-lines > *,
+.trade-card-lines p {
+  margin: 0;
+  max-width: 100%;
+}
+
+/*
+ * Words keep a line of about 70 characters (56ch: this slab face's zero is
+ * wide); fields, addresses and lists keep the label's width.
+ */
+.trade-card-lines p {
+  max-width: min(100%, 56ch);
+}
+
+/*
+ * The small print at the foot of a label or a list, under a tear line. The
+ * tear line runs the whole width; the padding at the end keeps the words to a
+ * line of about 70 characters.
+ */
+.trade-card-foot,
+.trade-card-lines .trade-card-foot {
+  align-self: stretch;
+  max-width: none;
+  margin: 0;
+  padding-inline-end: max(0px, 100% - 56ch);
+  padding-top: 0.875rem;
+  border-top: 1px dashed var(--foreground);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* A notice about the contract: a label with a heavy left edge in ink, the one shape of every notice on the page. */
+.trade-page .trade-notice {
+  border-left-width: 0.25rem;
+}
+
+/* Something is being read: a dashed slip with the working mark. */
+.trade-reading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--foreground);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+
+.trade-reading p {
+  margin: 0;
+}
+
+/*
+ * A line that tells the connected wallet where it stands: a slip with the
+ * notices' heavy left edge, whose colour says what it is about. Ink for a
+ * problem, twine for no test XLM, blue for the referee. The words keep a line
+ * of about 70 characters inside a slip of the whole width.
+ */
+.trade-note {
+  align-self: stretch;
+  margin: 0;
+  padding: 0.75rem max(1rem, 100% - 56ch) 0.75rem 1rem;
+  border: 1px solid var(--foreground);
+  border-left: 0.25rem solid var(--foreground);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.trade-note[data-note="referee"] {
+  border-left-color: var(--chart-1);
+}
+
+.trade-note[data-note="no-test-money"] {
+  border-left-color: var(--chart-3);
+}
+
+/* A part of the working column with its own heading: the example, the deals. */
+.trade-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.trade-section h2 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.trade-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.trade-section-head p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.trade-section-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* An address drawn whole, to read, to select or to copy (`copy-address.tsx`). */
+.copy-address {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.copy-address > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.copy-address [role="status"] {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.whole-address {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.trade-page .copy-address .whole-address {
+  max-width: 100%;
+}
+
+/* The wallet label's and the rules label's facts: each name above what it names. */
+.side-facts {
+  display: grid;
+  gap: 0.25rem;
+  align-self: stretch;
+  margin: 0;
+}
+
+.side-facts dt,
+.wallet-caption {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.side-facts dd {
+  margin: 0 0 0.75rem;
+}
+
+.side-facts dd:last-child {
+  margin-bottom: 0;
+}
+
+/* A fact that is a figure: the wallet's test XLM, the days to answer. */
+.side-figure {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-figure [role="status"] {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/*
+ * The guide before publishing (`publish-guide.tsx`): a form with three
+ * values. Each value's name is a kraft tag, as the name a person meets on
+ * Tellop's Stellar page, then what goes into it. From 64rem the guide lies
+ * across the desk: its heading under the introduction's column, its values
+ * under the working part's column.
+ */
+.trade-page .publish-guide {
+  grid-area: guide;
+}
+
+@media (min-width: 64rem) {
+  .trade-page .publish-guide {
+    display: grid;
+    /* 23rem and 3.5rem: the desk's own columns, so the values start where the example starts. */
+    grid-template-columns: minmax(0, calc(23rem + 3.5rem - var(--card-spacing))) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0;
+    margin-top: 1rem;
+  }
+
+  .trade-page .publish-guide [data-slot="card-header"] {
+    gap: 0.625rem;
+  }
+
+  .trade-page .publish-guide .trade-card-title {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .trade-page .publish-guide [data-slot="card-description"] {
+    font-size: 1rem;
+  }
+}
+
+.publish-values {
+  display: grid;
+  align-self: stretch;
+  margin: 0;
+}
+
+.publish-values > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.625rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.publish-values > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (min-width: 40rem) {
+  .publish-values > div {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+}
+
+.publish-values dt {
+  align-self: start;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.publish-values dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  align-self: stretch;
+  margin: 0;
+  min-width: 0;
+}
+
+.publish-values dd p {
+  margin: 0;
+  max-width: 56ch;
+}
+
+/* The form that opens a deal: the address across, the amount and the description side by side. */
+.open-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+}
+
+@media (min-width: 40rem) {
+  .open-form {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .open-form-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.open-form-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/*
+ * A deal: a label in an envelope. The envelope's edge is the airmail stripe
+ * while the deal is open, the look's red in a dispute, and plain kraft once
+ * the deal ended.
+ */
+.deal-envelope {
+  padding: 0.4375rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.deal-envelope[data-standing="disputed"] {
+  background: var(--chart-2);
+}
+
+.deal-envelope[data-standing="ended"] {
+  background: var(--secondary);
+}
+
+.trade-page .deal-envelope > .deal-slip {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+/* The deal's number small, then the buyer's own words as the label's title. */
+.deal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.deal-number {
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.deal-what {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.deal-what[data-blank="true"] {
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.deal-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* On a narrow screen the labels go in a row above the title, so the title has the label's whole width. */
+@media (max-width: 39.99rem) {
+  .deal-slip .deal-labels {
+    justify-content: flex-start;
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: start;
+  }
+
+  .deal-slip .deal-title,
+  .deal-slip [data-slot="card-description"] {
+    grid-column: 1 / -1;
+  }
+}
+
+.deal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+/*
+ * A deal's route (`money-route.tsx`): three stations on one rail, and the
+ * amount in a label over the station where the money stands. `data-at` moves
+ * the amount (left, middle, right) and fills the rail it has travelled;
+ * `data-standing` colours it. The amount slides when a deal's station
+ * changes, unless the person asked for less motion.
+ */
+.money-route {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-block: 0.25rem;
+}
+
+.money-route-amount {
+  position: relative;
+  left: 50%;
+  translate: -50% 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  /* A very long amount breaks at the space before "test XLM" (balanced lines), and inside the figure only if it must. */
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  transition:
+    left 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* On a phone the amount is one size smaller, so a long figure keeps to one line. */
+@media (max-width: 39.99rem) {
+  .money-route-amount {
+    font-size: 1.125rem;
+  }
+}
+
+/* The stem from the amount down to its station. */
+.money-route-amount::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 0.875rem;
+  background: var(--primary);
+}
+
+.money-route[data-at="buyer"] .money-route-amount {
+  left: 0;
+  translate: 0 0;
+}
+
+.money-route[data-at="buyer"] .money-route-amount::after {
+  left: calc(0.5rem - 1px);
+}
+
+.money-route[data-at="seller"] .money-route-amount {
+  left: 100%;
+  translate: -100% 0;
+}
+
+.money-route[data-at="seller"] .money-route-amount::after {
+  left: calc(100% - 0.5rem - 1px);
+}
+
+.money-route-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The two halves of the rail: Buyer to Held, Held to Seller. Dashed pencil until the money has travelled them. */
+.money-route-rail::before,
+.money-route-rail::after {
+  content: "";
+  position: absolute;
+  top: calc(0.5rem - 1px);
+  border-top: 2px dashed var(--chart-4);
+}
+
+.money-route-rail::before {
+  right: 50%;
+  left: 0.5rem;
+}
+
+.money-route-rail::after {
+  right: 0.5rem;
+  left: 50%;
+}
+
+.money-route[data-at="held"] .money-route-rail::before,
+.money-route[data-at="seller"] .money-route-rail::before,
+.money-route[data-at="seller"] .money-route-rail::after {
+  border-top: 2px solid var(--chart-1);
+}
+
+/* Money that went back: the rail it travelled twice is solid twine brown. */
+.money-route[data-at="buyer"] .money-route-rail::before {
+  border-top: 2px solid var(--chart-3);
+}
+
+.money-route-rail > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.money-route-rail > li:nth-child(2) {
+  align-items: center;
+  text-align: center;
+}
+
+.money-route-rail > li:nth-child(3) {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.money-route-stop {
+  /* Above the rail, so the rail ends at a station's edge. */
+  position: relative;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.money-route-rail > li[data-here="true"] {
+  color: var(--card-foreground);
+  font-weight: 600;
+}
+
+.money-route-rail > li[data-here="true"] .money-route-stop {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.money-route[data-standing="disputed"] .money-route-amount,
+.money-route[data-standing="disputed"] .money-route-amount::after {
+  background: var(--destructive);
+}
+
+.money-route[data-standing="disputed"] .money-route-amount {
+  color: var(--destructive-foreground);
+}
+
+.money-route[data-standing="disputed"] .money-route-rail > li[data-here="true"] .money-route-stop {
+  border-color: var(--destructive);
+  background: var(--destructive);
+}
+
+/* Money that went back to the buyer stands there in ink, not in the blue of a payment. */
+.money-route[data-at="buyer"] .money-route-amount,
+.money-route[data-at="buyer"] .money-route-amount::after {
+  background: var(--foreground);
+}
+
+.money-route[data-at="buyer"] .money-route-amount {
+  color: var(--card);
+}
+
+.money-route[data-at="buyer"] .money-route-rail > li[data-here="true"] .money-route-stop {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+
+/*
+ * A deal's three marks on one line, printed like a filled-in form: the money
+ * went in, the goods were sent, the money was paid out. A done step has an ink
+ * tick and ink words; a step not done yet a pencil dash and pencil words.
+ * No frame: they are not boxes anyone can tick.
+ */
+.deal-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0.625rem 0;
+  border-block: 1px solid var(--border);
+  list-style: none;
+}
+
+.deal-track > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.deal-track-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.deal-track-mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 2.5;
+}
+
+.deal-track > li[data-done="true"] {
+  color: var(--card-foreground);
+}
+
+.deal-track > li[data-done="true"] .deal-track-mark svg {
+  stroke-width: 3;
+}
+
+.deal-sides {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.deal-sides dt {
+  color: var(--muted-foreground);
+}
+
+.deal-sides dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.deal-address {
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+/*
+ * What comes under a deal's tear line: its buttons and how the last press
+ * ended, or the example's notes. A deal with nothing to offer has no tear line.
+ */
+.deal-below {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding-top: 1.125rem;
+  border-top: 1px dashed var(--foreground);
+}
+
+.deal-below:empty {
+  display: none;
+}
+
+.deal-wait {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+}
+
+.deal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* How a press ended: a mark, then the words. */
+.outcome-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.outcome-line svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+}
+
+.outcome-line[data-ok="true"] svg {
+  color: var(--primary);
+}
+
+/* The example's notes: what each side could do next, as plain lines of text that nobody can press. */
+.example-nexts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem 1.5rem;
+  align-self: stretch;
+}
+
+.example-next p {
+  margin: 0 0 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.example-next ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example-next li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--card-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.example-next li svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  color: var(--muted-foreground);
+}
+
+/* No deal yet: an empty envelope with an empty route, and the line that says what comes next. */
+.deals-empty {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px dashed var(--foreground);
+  border-radius: var(--radius);
+}
+
+.deals-empty p {
+  margin: 0;
+  max-width: 56ch;
+}
+
+.deals-empty .money-route-rail > li {
+  color: var(--muted-foreground);
+}
+
+/*
+ * A rubber stamp (`stamp.tsx`), shaped like a postmark: one heavy frame, a
+ * thin rule above and below the word inside it, a little askew. The two rules
+ * are drawn as the stamp's background, in the stamp's own colour. It presses
+ * in once when it appears, unless the person asked for less motion.
+ */
+.stamp {
+  display: inline-block;
+  margin: 0.25rem;
+  padding: 0.4375rem 0.75rem;
+  border: 3px solid currentColor;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(currentColor, currentColor) center top 0.1875rem / calc(100% - 0.75rem) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center bottom 0.1875rem / calc(100% - 0.75rem) 1px no-repeat;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  rotate: -5deg;
+  animation: stamp-press 0.2s ease-out both;
+}
+
+/* On a deal the stamp stands at the label's top right corner, after the deal's other label. */
+.deal-labels .stamp {
+  order: 1;
+}
+
+.stamp[data-stamp="paid"] {
+  color: var(--primary);
+}
+
+.stamp[data-stamp="dispute"] {
+  color: var(--destructive);
+}
+
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    scale: 1.3;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/*
+ * How a deal goes, below the desk: what the app shows about Stellar, three
+ * numbered steps joined by a rail, and what happens when something goes wrong,
+ * each line led by the stamp of the end it describes.
+ */
+.trade-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--foreground);
+}
+
+.trade-how-head h2 {
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.trade-how-head p {
+  margin: 0.875rem 0 0;
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .trade-how {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+
+  .trade-how-head {
+    grid-row: span 2;
+  }
+}
+
+.trade-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: trade-step;
+}
+
+.trade-steps > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-left: 2.75rem;
+  counter-increment: trade-step;
+}
+
+.trade-steps > li::before {
+  content: counter(trade-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.125rem;
+}
+
+@media (min-width: 48rem) {
+  .trade-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trade-steps > li {
+    padding-top: 2.875rem;
+    padding-left: 0;
+  }
+
+  /* The rail from one step's number to the next. */
+  .trade-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(1rem - 1px);
+    right: -1.5rem;
+    left: 2rem;
+    border-top: 2px dashed var(--chart-4);
+  }
+}
+
+.trade-steps h3,
+.trade-ifs h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.trade-steps p {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+
+.trade-ifs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--foreground);
+}
+
+.trade-ifs ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-ifs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.trade-ifs li p {
+  margin: 0;
+  max-width: 56ch;
+  line-height: 1.45;
+}
+
+@media (min-width: 40rem) {
+  .trade-ifs li {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .money-route-amount {
+    transition: none;
+  }
+
+  .stamp {
+    animation: none;
+  }
+}
